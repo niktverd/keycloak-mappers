@@ -9,6 +9,7 @@ Custom Keycloak protocol mappers that enrich OIDC tokens with additional claims.
 | `organization-membership-mapper` | **Organization Membership Mapper** | Adds user group memberships as a JSON array claim |
 | `fullname-mapper` | **Custom Full Name Mapper** | Combines first + last name into a single claim |
 | `static-claim-mapper` | **Static Claim Mapper** | Injects a configurable static value (String, int, long, boolean) |
+| `group-roles-mapper` | **Group Roles Mapper** | Adds nested object mapping user groups to their roles |
 
 ## Requirements
 
@@ -35,6 +36,7 @@ Generated artifacts:
 - `organization-membership-mapper/target/organization-membership-mapper-1.0.0-SNAPSHOT.jar`
 - `fullname-mapper/target/fullname-mapper-1.0.0-SNAPSHOT.jar`
 - `static-claim-mapper/target/static-claim-mapper-1.0.0-SNAPSHOT.jar`
+- `group-roles-mapper/target/group-roles-mapper-1.0.0-SNAPSHOT.jar`
 
 ## Deploy to Keycloak
 
@@ -44,6 +46,7 @@ Generated artifacts:
 cp organization-membership-mapper/target/*.jar /opt/keycloak/providers/
 cp fullname-mapper/target/*.jar /opt/keycloak/providers/
 cp static-claim-mapper/target/*.jar /opt/keycloak/providers/
+cp group-roles-mapper/target/*.jar /opt/keycloak/providers/
 ```
 
 2. Rebuild Keycloak providers:
@@ -66,6 +69,7 @@ services:
       - ./organization-membership-mapper/target/organization-membership-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/organization-membership-mapper.jar
       - ./fullname-mapper/target/fullname-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/fullname-mapper.jar
       - ./static-claim-mapper/target/static-claim-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/static-claim-mapper.jar
+      - ./group-roles-mapper/target/group-roles-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/group-roles-mapper.jar
     command: start-dev
 ```
 
@@ -90,6 +94,7 @@ mvn clean test
 organization-membership-mapper/
 fullname-mapper/
 static-claim-mapper/
+group-roles-mapper/
 ```
 
 Each module contains:

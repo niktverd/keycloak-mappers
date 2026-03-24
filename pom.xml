@@ -16,6 +16,7 @@
         <module>organization-membership-mapper</module>
         <module>fullname-mapper</module>
         <module>static-claim-mapper</module>
+        <module>group-roles-mapper</module>
     </modules>
 
     <properties>
