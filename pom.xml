@@ -7,10 +7,16 @@
     <groupId>com.niktverd.keycloak</groupId>
     <artifactId>keycloak-mappers</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
 
-    <name>Keycloak Custom Protocol Mappers</name>
-    <description>Custom Keycloak protocol mappers for OIDC token enrichment</description>
+    <name>Keycloak Custom Protocol Mappers Parent</name>
+    <description>Parent project for custom Keycloak protocol mapper modules</description>
+
+    <modules>
+        <module>organization-membership-mapper</module>
+        <module>fullname-mapper</module>
+        <module>static-claim-mapper</module>
+    </modules>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
