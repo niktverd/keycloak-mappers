@@ -57,21 +57,37 @@ cp group-roles-mapper/target/*.jar /opt/keycloak/providers/
 
 3. Restart Keycloak.
 
+For Dokploy deployment with this repository, see:
+
+- [DOKPLOY-INSTRUCTIONS.md](DOKPLOY-INSTRUCTIONS.md)
+
+Dokploy quick path (volume-based providers):
+
+```bash
+# On server
+mkdir -p /var/keycloak/providers
+
+# In Dokploy env
+KEYCLOAK_PROVIDERS_DIR=/var/keycloak/providers
+
+# On local machine, after build
+scp *-mapper/target/*.jar root@<SERVER_IP>:/var/keycloak/providers/
+```
+
 ### Docker
 
-If running Keycloak in Docker, mount the required JAR(s):
+If running Keycloak in Docker, mount a providers directory:
 
 ```yaml
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.7
+    image: quay.io/keycloak/keycloak:26.3.5
     volumes:
-      - ./organization-membership-mapper/target/organization-membership-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/organization-membership-mapper.jar
-      - ./fullname-mapper/target/fullname-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/fullname-mapper.jar
-      - ./static-claim-mapper/target/static-claim-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/static-claim-mapper.jar
-      - ./group-roles-mapper/target/group-roles-mapper-1.0.0-SNAPSHOT.jar:/opt/keycloak/providers/group-roles-mapper.jar
+      - ./providers:/opt/keycloak/providers
     command: start-dev
 ```
+
+Then copy built JAR(s) into `./providers` and restart Keycloak.
 
 ## Usage
 
