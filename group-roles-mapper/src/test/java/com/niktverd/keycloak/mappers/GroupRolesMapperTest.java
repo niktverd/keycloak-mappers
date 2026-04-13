@@ -91,6 +91,33 @@ class GroupRolesMapperTest {
     }
 
     @Test
+    void shouldIncludeCompositeChildRoles() {
+        RoleModel parentRole = mock(RoleModel.class);
+        when(parentRole.isClientRole()).thenReturn(false);
+        when(parentRole.isComposite()).thenReturn(true);
+        when(parentRole.getName()).thenReturn("editor");
+
+        RoleModel childRole = mock(RoleModel.class);
+        when(childRole.isClientRole()).thenReturn(false);
+        when(childRole.isComposite()).thenReturn(false);
+        when(childRole.getName()).thenReturn("viewer");
+
+        when(parentRole.getCompositesStream()).thenReturn(Stream.of(childRole));
+
+        when(group1.getName()).thenReturn("content-team");
+        when(group1.getRoleMappingsStream()).thenReturn(Stream.of(parentRole));
+        when(user.getGroupsStream()).thenReturn(Stream.of(group1));
+
+        mapper.setClaim(token, mappingModel, userSession, null, clientSessionCtx);
+
+        @SuppressWarnings("unchecked")
+        Map<String, List<String>> groupRoles = (Map<String, List<String>>) token.getOtherClaims().get("group_roles");
+
+        assertNotNull(groupRoles);
+        assertEquals(List.of("editor", "viewer"), groupRoles.get("content-team"));
+    }
+
+    @Test
     void shouldUseCustomClaimName() {
         mappingModel.getConfig().put("claim.name", "groups_with_roles");
         when(group1.getName()).thenReturn("admins");

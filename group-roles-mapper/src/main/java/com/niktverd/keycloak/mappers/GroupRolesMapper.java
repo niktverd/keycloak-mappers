@@ -16,9 +16,11 @@ import org.keycloak.provider.ProviderConfigProperty;
 import org.keycloak.representations.IDToken;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -101,6 +103,7 @@ public class GroupRolesMapper extends AbstractOIDCProtocolMapper
         userSession.getUser().getGroupsStream().forEach(group -> {
             String groupKey = includeFullPath ? buildGroupPath(group) : group.getName();
             List<String> roles = group.getRoleMappingsStream()
+                    .flatMap(this::expandRoleMappings)
                     .map(this::formatRoleName)
                     .distinct()
                     .sorted()
@@ -124,6 +127,28 @@ public class GroupRolesMapper extends AbstractOIDCProtocolMapper
             return clientModel.getClientId() + ":" + role.getName();
         }
         return role.getName();
+    }
+
+    private Stream<RoleModel> expandRoleMappings(RoleModel role) {
+        return expandRoleMappings(role, new HashSet<>());
+    }
+
+    private Stream<RoleModel> expandRoleMappings(RoleModel role, Set<String> visitedRoles) {
+        String roleKey = buildRoleKey(role);
+        if (!visitedRoles.add(roleKey)) {
+            return Stream.empty();
+        }
+
+        Stream<RoleModel> compositeRoles = role.isComposite()
+                ? role.getCompositesStream().flatMap(childRole -> expandRoleMappings(childRole, visitedRoles))
+                : Stream.empty();
+
+        return Stream.concat(Stream.of(role), compositeRoles);
+    }
+
+    private String buildRoleKey(RoleModel role) {
+        String roleId = role.getId();
+        return roleId != null ? roleId : formatRoleName(role);
     }
 
     private String buildGroupPath(GroupModel group) {
